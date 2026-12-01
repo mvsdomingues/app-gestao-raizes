@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ORDENS_SITE, type OrdemSite, type RespostaListaSite } from '@raizes/contrato-site';
+import { useEffect, useRef, useState } from 'react';
+import { ORDENS_SITE, type OpcaoFiltro, type OrdemSite, type RespostaListaSite } from '@raizes/contrato-site';
 import { useDados } from '../api';
 import { Aviso, Carregando, GradeProdutos, Paginacao, corCss } from '../componentes/Basicos';
 import { definirTitulo, useSite } from '../contexto';
@@ -103,21 +103,8 @@ export function Catalogo({ categoria }: { categoria?: string }) {
           )}
           {dados && dados.cores.length > 0 && (
             <div className="filtro-grupo">
-              <h3>Cor</h3>
-              <div className="filtro-cores">
-                {dados.cores.map((c) => (
-                  <button
-                    key={c.valor}
-                    type="button"
-                    className={`chip-cor${cor === c.valor ? ' ativo' : ''}`}
-                    aria-pressed={cor === c.valor}
-                    onClick={() => ir({ cor: cor === c.valor ? '' : c.valor })}
-                  >
-                    <span className="ponto-cor" style={{ background: corCss(c.valor) }} />
-                    {c.nome}
-                  </button>
-                ))}
-              </div>
+              <h3 id="rotulo-cor">Cor</h3>
+              <SeletorCor opcoes={dados.cores} valor={cor} aoMudar={(v) => ir({ cor: v })} />
             </div>
           )}
           {filtrosAtivos && (
@@ -177,6 +164,65 @@ export function Catalogo({ categoria }: { categoria?: string }) {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Lista suspensa de cores (com o ponto de cor e a quantidade de produtos). */
+function SeletorCor({ opcoes, valor, aoMudar }: { opcoes: OpcaoFiltro[]; valor: string; aoMudar: (v: string) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const atual = opcoes.find((c) => c.valor === valor);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: MouseEvent) => !caixa.current?.contains(e.target as Node) && setAberto(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false);
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [aberto]);
+  const escolher = (v: string) => {
+    setAberto(false);
+    aoMudar(v);
+  };
+  return (
+    <div className="seletor-cor" ref={caixa}>
+      <button
+        type="button"
+        className="seletor-cor-botao"
+        aria-haspopup="listbox"
+        aria-expanded={aberto}
+        aria-labelledby="rotulo-cor"
+        onClick={() => setAberto((a) => !a)}
+      >
+        {atual ? <span className="ponto-cor" style={{ background: corCss(atual.valor) }} /> : <span className="ponto-cor ponto-todas" />}
+        <span className="seletor-cor-nome">{atual?.nome ?? 'Todas'}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {aberto && (
+        <ul className="seletor-cor-lista" role="listbox" aria-labelledby="rotulo-cor">
+          <li role="option" aria-selected={!valor}>
+            <button type="button" onClick={() => escolher('')}>
+              <span className="ponto-cor ponto-todas" />
+              Todas as cores
+            </button>
+          </li>
+          {opcoes.map((c) => (
+            <li key={c.valor} role="option" aria-selected={c.valor === valor}>
+              <button type="button" onClick={() => escolher(c.valor)}>
+                <span className="ponto-cor" style={{ background: corCss(c.valor) }} />
+                {c.nome}
+                <small>{c.total}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -2612,3 +2612,97 @@ body {
     display: none;
   }
 }
+
+/* Filtro de cor em lista suspensa */
+.seletor-cor {
+  position: relative;
+}
+.seletor-cor-botao {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: #fff;
+  padding: 8px 14px;
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+}
+.seletor-cor-botao[aria-expanded='true'],
+.seletor-cor-botao:hover {
+  border-color: var(--uva);
+}
+.seletor-cor-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seletor-cor-botao svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--suave);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.seletor-cor-botao[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ponto-todas {
+  background: conic-gradient(#c8322f, #e7c133, #2f8f55, #2f6dc2, #6a3f8a, #c8322f);
+}
+.seletor-cor-lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(58, 24, 63, 0.14);
+  max-height: 300px;
+  overflow-y: auto;
+}
+.seletor-cor-lista button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-align: left;
+}
+.seletor-cor-lista button:hover {
+  background: var(--lavanda);
+}
+.seletor-cor-lista [aria-selected='true'] button {
+  background: var(--lavanda);
+  color: var(--berinjela);
+  font-weight: 500;
+}
+.seletor-cor-lista small {
+  margin-left: auto;
+  color: var(--suave);
+}
+/* Dentro dos filtros (que rolam), a lista abre no lugar, sem ser cortada */
+.filtros .seletor-cor-lista {
+  position: static;
+  margin-top: 6px;
+  box-shadow: none;
+}
