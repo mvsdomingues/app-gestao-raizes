@@ -70,7 +70,7 @@ export function Produto({ slug }: { slug: string }) {
       </nav>
 
       <div className="produto-grade">
-        <section className="galeria" aria-label="Fotos">
+        <section className={`galeria${fotos.length > 1 ? ' com-miniaturas' : ''}`} aria-label="Fotos">
           <div className="galeria-principal">
             <Foto src={p.fotos ? urlFotoProduto(p.codigo, fotoAtual, 'g') : null} alt={p.nome} eager />
           </div>

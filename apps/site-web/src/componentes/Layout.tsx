@@ -94,6 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="conteudo">{children}</main>
 
       <Rodape />
+      <NavegacaoCelular />
       {wpp && (
         <a className="whatsapp-flutuante" href={wpp} target="_blank" rel="noopener noreferrer" aria-label="Falar pelo WhatsApp">
           <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -115,9 +116,51 @@ function BotaoLista() {
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 7h12l-1 13H7L6 7z M9 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
-      <span className="botao-lista-texto">Lista</span>
+      <span className="botao-lista-texto">Lista de cotação</span>
       {itens.length > 0 && <span className="contador">{itens.length}</span>}
     </button>
+  );
+}
+
+/** Barra de navegação fixa no pé da tela (só no celular). */
+function NavegacaoCelular() {
+  const site = useSite();
+  const { caminho } = useEndereco();
+  const { itens, abrir } = useLista();
+  const kit = site.ocasioes[0];
+  const ativo = (c: boolean) => (c ? 'ativo' : undefined);
+  return (
+    <nav className="nav-celular" aria-label="Atalhos">
+      <Link href="/" className={ativo(caminho === '/')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" />
+        </svg>
+        Início
+      </Link>
+      <Link href="/produtos" className={ativo(caminho.startsWith('/produtos') || caminho.startsWith('/categorias'))}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="7" height="7" rx="1.5" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" />
+        </svg>
+        Produtos
+      </Link>
+      {kit && (
+        <Link href={`/kits/${kit.slug}`} className={ativo(caminho.startsWith('/kits'))}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10h16v10H4zM3 6h18v4H3zM12 6v14M12 6c-1.5-3-5-3-5 0M12 6c1.5-3 5-3 5 0" />
+          </svg>
+          Kits
+        </Link>
+      )}
+      <button type="button" onClick={abrir} className={ativo(caminho === '/cotacao')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+        </svg>
+        Lista{itens.length > 0 ? ` (${itens.length})` : ''}
+      </button>
+    </nav>
   );
 }
 

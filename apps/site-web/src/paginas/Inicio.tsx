@@ -18,23 +18,7 @@ export function Inicio() {
       {dados.banners.length > 0 ? (
         <Carrossel banners={dados.banners} />
       ) : (
-        <section className="abertura">
-          <div className="largura">
-            <p className="sobretitulo">Brindes personalizados para empresas</p>
-            <h1>Presentes que levam a sua marca para perto das pessoas.</h1>
-            <p>Escolha os produtos, diga as quantidades e receba a cotação com a personalização pronta para aprovar.</p>
-            <div className="acoes">
-              <Link href="/produtos" className="botao">
-                Ver produtos
-              </Link>
-              {wpp && (
-                <a href={wpp} className="botao botao-contorno-claro" target="_blank" rel="noopener noreferrer">
-                  Falar no WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
+        <Abertura />
       )}
 
       {dados.beneficios.length > 0 && (
@@ -53,19 +37,24 @@ export function Inicio() {
       {dados.ocasioes.length > 0 && (
         <section className="secao largura">
           <div className="secao-topo">
-            <h2>Kits por ocasião</h2>
-            <p>Seleções prontas para cada momento da sua empresa.</p>
+            <div>
+              <p className="sobretitulo">Kits por ocasião</p>
+              <h2>Uma ideia pronta para cada momento</h2>
+            </div>
           </div>
           <div className="ocasioes">
-            {dados.ocasioes.map((o) => (
-              <Link key={o.slug} href={`/kits/${o.slug}`} className="ocasiao">
-                <Foto src={o.imagem ? urlImagemSite(o.imagem, 'm') : null} alt="" />
+            {dados.ocasioes.map((o, i) => (
+              <Link key={o.slug} href={`/kits/${o.slug}`} className={`ocasiao tom-${i % 4}${o.imagem ? ' com-foto' : ''}`}>
+                {o.imagem && <Foto src={urlImagemSite(o.imagem, 'm')} alt="" />}
+                <small>Kit por ocasião</small>
                 <span>{o.nome}</span>
               </Link>
             ))}
           </div>
         </section>
       )}
+
+      <ComoFunciona />
 
       {dados.vitrines.map((v) => (
         <section key={v.slug} className="secao largura">
@@ -82,7 +71,7 @@ export function Inicio() {
           <div className="secao-topo">
             <h2>Produtos em destaque</h2>
             <Link href="/produtos" className="ver-todos">
-              Ver todos os produtos →
+              Ver catálogo completo →
             </Link>
           </div>
           <GradeProdutos produtos={dados.destaques} />
@@ -139,17 +128,90 @@ export function Inicio() {
       )}
 
       {wpp && (
-        <section className="chamada">
-          <div className="largura">
-            <h2>Prefere conversar?</h2>
-            <p>Conte o que você precisa e a gente monta a sugestão de produtos com você.</p>
+        <section className="largura">
+          <div className="chamada">
+            <div>
+              <h2>Prefere conversar?</h2>
+              <p>Conte o que você precisa e a gente monta a sugestão de produtos com você.</p>
+            </div>
             <a href={wpp} className="botao" target="_blank" rel="noopener noreferrer">
-              Quero meu orçamento no WhatsApp
+              Conversar no WhatsApp
             </a>
           </div>
         </section>
       )}
     </div>
+  );
+}
+
+/** Abertura sem banners: texto à esquerda e mosaico com as maiores categorias. */
+function Abertura() {
+  const site = useSite();
+  const wpp = linkWhatsApp(site.geral);
+  const maiores = [...site.categorias].sort((a, b) => b.total - a.total).slice(0, 2);
+  const total = site.categorias.reduce((s, c) => s + c.total, 0);
+  const kit = site.ocasioes[0];
+  return (
+    <section className="abertura largura">
+      <div className="abertura-texto">
+        <p className="etiqueta">Brindes personalizados para empresas</p>
+        <h1>
+          Presentes que criam <em>raízes</em> com os seus clientes.
+        </h1>
+        <p>Escolha os produtos, diga as quantidades e receba a cotação com a personalização pronta para aprovar.</p>
+        <div className="acoes">
+          <Link href="/produtos" className="botao botao-uva">
+            Explorar catálogo
+          </Link>
+          {kit ? (
+            <Link href={`/kits/${kit.slug}`} className="botao botao-contorno">
+              Ver kits prontos
+            </Link>
+          ) : (
+            wpp && (
+              <a href={wpp} className="botao botao-contorno" target="_blank" rel="noopener noreferrer">
+                Falar no WhatsApp
+              </a>
+            )
+          )}
+        </div>
+      </div>
+      <div className="mosaico">
+        <Link href="/produtos" className="mosaico-item mosaico-grande">
+          <small>{total.toLocaleString('pt-BR')} produtos</small>
+          <span>Todo o catálogo →</span>
+        </Link>
+        {maiores.map((c, i) => (
+          <Link key={c.slug} href={`/categorias/${c.slug}`} className={`mosaico-item tom-${i + 1}`}>
+            <small>{c.total.toLocaleString('pt-BR')} produtos</small>
+            <span>{c.nome}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const PASSOS = [
+  ['Monte sua lista', 'Escolha produtos, cores e quantidades no catálogo.'],
+  ['Envie com a sua logo', 'Conte como quer a personalização e anexe a arte. Você recebe um código na hora.'],
+  ['Receba a cotação', 'A nossa equipe responde com os valores e a personalização para aprovar.'],
+];
+
+function ComoFunciona() {
+  return (
+    <section className="como-funciona">
+      <div className="largura como-grade">
+        <h2>Do catálogo ao brinde na mão, em 3 passos</h2>
+        {PASSOS.map(([t, d], i) => (
+          <div key={t} className="passo">
+            <span className="passo-numero">{String(i + 1).padStart(2, '0')}</span>
+            <b>{t}</b>
+            <p>{d}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

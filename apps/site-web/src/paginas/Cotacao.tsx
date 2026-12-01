@@ -48,6 +48,11 @@ export function Cotacao() {
     const wpp = linkWhatsApp(site.geral, `Olá! Acabei de enviar a solicitação de cotação ${codigo} pelo site.`);
     return (
       <div className="largura-texto pagina enviado">
+        <ol className="etapas" aria-label="Etapas">
+          <li className="feita">Sua lista</li>
+          <li className="feita">Seus dados</li>
+          <li className="feita">Código da solicitação</li>
+        </ol>
         <p className="sobretitulo">Solicitação enviada</p>
         <h1>Recebemos o seu pedido de cotação</h1>
         <p className="codigo-grande">{codigo}</p>
@@ -129,7 +134,12 @@ export function Cotacao() {
       <nav className="trilha" aria-label="Você está em">
         <Link href="/">Início</Link> <span>›</span> Solicitar cotação
       </nav>
-      <h1>Solicitar cotação</h1>
+      <ol className="etapas" aria-label="Etapas">
+        <li className="feita">Sua lista</li>
+        <li className="feita">Seus dados</li>
+        <li>Código da solicitação</li>
+      </ol>
+      <h1>Sua lista de cotação</h1>
       <p className="cotacao-intro">
         Confira os produtos, conte como quer a personalização e envie. A cotação chega com os preços já com a sua marca.
       </p>
@@ -151,6 +161,13 @@ export function Cotacao() {
         </section>
 
         <section className="cotacao-dados" aria-label="Seus dados">
+          <div className="cotacao-resumo">
+            <small>Resumo</small>
+            <b>
+              {itens.length} produto{itens.length !== 1 ? 's' : ''}
+            </b>
+            <span>{itens.reduce((t, i) => t + (i.quantidade || 0), 0).toLocaleString('pt-BR')} unidades</span>
+          </div>
           <h2>Seus dados</h2>
           <div className="campos">
             <Campo rotulo="Nome" obrigatorio valor={dados.nome} aoMudar={(v) => campo('nome', v)} auto="name" />
